@@ -39,12 +39,50 @@ Optional:
             - tags (optional)
             - vpc_identifier (required)
         - self_managed_lattice_resource (optional, block):
-            - resource_configuration_identifier (required)
+            - resource_configuration_identifier (optional)
     - target_configuration (block):
         - http (optional, block):
             - agentcore_runtime (optional, block):
                 - arn (required)
                 - qualifier (optional)
+                - schema (optional, block):
+                    - source (optional, block):
+                        - inline_payload (optional, block):
+                            - payload (required)
+                        - s3 (optional, block):
+                            - bucket_owner_account_id (optional)
+                            - uri (optional)
+            - passthrough (optional, block):
+                - endpoint (required)
+                - protocol_type (required)
+                - schema (optional, block):
+                    - source (optional, block):
+                        - inline_payload (optional, block):
+                            - payload (required)
+                        - s3 (optional, block):
+                            - bucket_owner_account_id (optional)
+                            - uri (optional)
+                - static_query_parameter_conflict_resolution (optional)
+                - static_query_parameters (optional)
+                - stickiness_configuration (optional, block):
+                    - composite_identifier (optional)
+                    - identifier (required)
+                    - timeout (optional)
+        - inference (optional, block):
+            - connector (optional, block):
+                - source (optional, block):
+                    - connector_id (required)
+            - provider (optional, block):
+                - endpoint (required)
+                - model_mapping (optional, block):
+                    - provider_prefix (optional, block):
+                        - separator (optional)
+                        - strip (optional)
+                - operation (optional, block):
+                    - model (optional, block):
+                        - model (required)
+                    - path (required)
+                    - provider_path (optional)
         - mcp (optional, block):
             - api_gateway (optional, block):
                 - api_gateway_tool_configuration (optional, block):
@@ -58,6 +96,19 @@ Optional:
                         - path (required)
                 - rest_api_id (required)
                 - stage (required)
+            - connector (optional, block):
+                - configuration (optional, block):
+                    - description (optional)
+                    - name (required)
+                    - parameter_override (optional, block):
+                        - description (optional)
+                        - path (required)
+                        - visible (optional)
+                    - parameter_values (optional)
+                - enabled (optional)
+                - source (optional, block):
+                    - connector_id (required)
+                    - version (optional)
             - lambda (optional, block):
                 - lambda_arn (required)
                 - tool_schema (optional, block):
@@ -226,7 +277,7 @@ EOT
         vpc_identifier           = string
       })))
       self_managed_lattice_resource = optional(list(object({
-        resource_configuration_identifier = string
+        resource_configuration_identifier = optional(string)
       })))
     })))
     target_configuration = optional(list(object({
@@ -234,6 +285,62 @@ EOT
         agentcore_runtime = optional(list(object({
           arn       = string
           qualifier = optional(string)
+          schema = optional(list(object({
+            source = optional(list(object({
+              inline_payload = optional(list(object({
+                payload = string
+              })))
+              s3 = optional(list(object({
+                bucket_owner_account_id = optional(string)
+                uri                     = optional(string)
+              })))
+            })))
+          })))
+        })))
+        passthrough = optional(list(object({
+          endpoint      = string
+          protocol_type = string
+          schema = optional(list(object({
+            source = optional(list(object({
+              inline_payload = optional(list(object({
+                payload = string
+              })))
+              s3 = optional(list(object({
+                bucket_owner_account_id = optional(string)
+                uri                     = optional(string)
+              })))
+            })))
+          })))
+          static_query_parameter_conflict_resolution = optional(string)
+          static_query_parameters                    = optional(map(string))
+          stickiness_configuration = optional(list(object({
+            composite_identifier = optional(set(string))
+            identifier           = string
+            timeout              = optional(number)
+          })))
+        })))
+      })))
+      inference = optional(list(object({
+        connector = optional(list(object({
+          source = optional(list(object({
+            connector_id = string
+          })))
+        })))
+        provider = optional(list(object({
+          endpoint = string
+          model_mapping = optional(list(object({
+            provider_prefix = optional(list(object({
+              separator = optional(string)
+              strip     = optional(bool)
+            })))
+          })))
+          operation = optional(list(object({
+            model = optional(list(object({
+              model = string
+            })))
+            path          = string
+            provider_path = optional(string)
+          })))
         })))
       })))
       mcp = optional(list(object({
@@ -252,6 +359,23 @@ EOT
           })))
           rest_api_id = string
           stage       = string
+        })))
+        connector = optional(list(object({
+          configuration = optional(list(object({
+            description = optional(string)
+            name        = string
+            parameter_override = optional(list(object({
+              description = optional(string)
+              path        = string
+              visible     = optional(bool)
+            })))
+            parameter_values = optional(string)
+          })))
+          enabled = optional(list(string))
+          source = optional(list(object({
+            connector_id = string
+            version      = optional(string)
+          })))
         })))
         lambda = optional(list(object({
           lambda_arn = string

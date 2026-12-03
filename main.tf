@@ -93,6 +93,116 @@ resource "aws_bedrockagentcore_gateway_target" "bedrockagentcore_gateway_targets
             content {
               arn       = agentcore_runtime.value.arn
               qualifier = agentcore_runtime.value.qualifier
+              dynamic "schema" {
+                for_each = agentcore_runtime.value.schema != null ? agentcore_runtime.value.schema : []
+                content {
+                  dynamic "source" {
+                    for_each = schema.value.source != null ? schema.value.source : []
+                    content {
+                      dynamic "inline_payload" {
+                        for_each = source.value.inline_payload != null ? source.value.inline_payload : []
+                        content {
+                          payload = inline_payload.value.payload
+                        }
+                      }
+                      dynamic "s3" {
+                        for_each = source.value.s3 != null ? source.value.s3 : []
+                        content {
+                          bucket_owner_account_id = s3.value.bucket_owner_account_id
+                          uri                     = s3.value.uri
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+          dynamic "passthrough" {
+            for_each = http.value.passthrough != null ? http.value.passthrough : []
+            content {
+              endpoint      = passthrough.value.endpoint
+              protocol_type = passthrough.value.protocol_type
+              dynamic "schema" {
+                for_each = passthrough.value.schema != null ? passthrough.value.schema : []
+                content {
+                  dynamic "source" {
+                    for_each = schema.value.source != null ? schema.value.source : []
+                    content {
+                      dynamic "inline_payload" {
+                        for_each = source.value.inline_payload != null ? source.value.inline_payload : []
+                        content {
+                          payload = inline_payload.value.payload
+                        }
+                      }
+                      dynamic "s3" {
+                        for_each = source.value.s3 != null ? source.value.s3 : []
+                        content {
+                          bucket_owner_account_id = s3.value.bucket_owner_account_id
+                          uri                     = s3.value.uri
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+              static_query_parameter_conflict_resolution = passthrough.value.static_query_parameter_conflict_resolution
+              static_query_parameters                    = passthrough.value.static_query_parameters
+              dynamic "stickiness_configuration" {
+                for_each = passthrough.value.stickiness_configuration != null ? passthrough.value.stickiness_configuration : []
+                content {
+                  composite_identifier = stickiness_configuration.value.composite_identifier
+                  identifier           = stickiness_configuration.value.identifier
+                  timeout              = stickiness_configuration.value.timeout
+                }
+              }
+            }
+          }
+        }
+      }
+      dynamic "inference" {
+        for_each = target_configuration.value.inference != null ? target_configuration.value.inference : []
+        content {
+          dynamic "connector" {
+            for_each = inference.value.connector != null ? inference.value.connector : []
+            content {
+              dynamic "source" {
+                for_each = connector.value.source != null ? connector.value.source : []
+                content {
+                  connector_id = source.value.connector_id
+                }
+              }
+            }
+          }
+          dynamic "provider" {
+            for_each = inference.value.provider != null ? inference.value.provider : []
+            content {
+              endpoint = provider.value.endpoint
+              dynamic "model_mapping" {
+                for_each = provider.value.model_mapping != null ? provider.value.model_mapping : []
+                content {
+                  dynamic "provider_prefix" {
+                    for_each = model_mapping.value.provider_prefix != null ? model_mapping.value.provider_prefix : []
+                    content {
+                      separator = provider_prefix.value.separator
+                      strip     = provider_prefix.value.strip
+                    }
+                  }
+                }
+              }
+              dynamic "operation" {
+                for_each = provider.value.operation != null ? provider.value.operation : []
+                content {
+                  dynamic "model" {
+                    for_each = operation.value.model != null ? operation.value.model : []
+                    content {
+                      model = model.value.model
+                    }
+                  }
+                  path          = operation.value.path
+                  provider_path = operation.value.provider_path
+                }
+              }
             }
           }
         }
@@ -126,6 +236,35 @@ resource "aws_bedrockagentcore_gateway_target" "bedrockagentcore_gateway_targets
               }
               rest_api_id = api_gateway.value.rest_api_id
               stage       = api_gateway.value.stage
+            }
+          }
+          dynamic "connector" {
+            for_each = mcp.value.connector != null ? mcp.value.connector : []
+            content {
+              dynamic "configuration" {
+                for_each = connector.value.configuration != null ? connector.value.configuration : []
+                content {
+                  description = configuration.value.description
+                  name        = configuration.value.name
+                  dynamic "parameter_override" {
+                    for_each = configuration.value.parameter_override != null ? configuration.value.parameter_override : []
+                    content {
+                      description = parameter_override.value.description
+                      path        = parameter_override.value.path
+                      visible     = parameter_override.value.visible
+                    }
+                  }
+                  parameter_values = configuration.value.parameter_values
+                }
+              }
+              enabled = connector.value.enabled
+              dynamic "source" {
+                for_each = connector.value.source != null ? connector.value.source : []
+                content {
+                  connector_id = source.value.connector_id
+                  version      = source.value.version
+                }
+              }
             }
           }
           dynamic "lambda" {
