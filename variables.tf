@@ -230,6 +230,10 @@ Optional:
                 - s3 (optional, block):
                     - bucket_owner_account_id (optional)
                     - uri (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -532,6 +536,11 @@ EOT
         })))
       })))
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      update = optional(string)
+    }))
   }))
 }
 
